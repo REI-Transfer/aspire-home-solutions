@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input"
 import { AddressAutocomplete, type AddressDetails, type ServiceArea } from "./address-autocomplete"
 import { RecordSurveyCard } from "@/components/v2/record-survey-card"
 import { RECORD_BRAND } from "@/lib/brand"
+import { AgreementLine } from "@/components/agreement-line"
+import { SUBMIT_LABEL } from "@/lib/consent"
 
 interface SurveyData {
   address: string
@@ -193,9 +195,11 @@ interface SurveyCardProps {
   phoneDisplay?: string
   phoneHref?: string
   serviceAreas?: ServiceArea[]
+  /** Company name in the agreement line (config.companyName, passed by every page). */
+  companyName?: string
 }
 
-function CurrentSurveyCard({ onAddressReady, phoneDisplay = "(800) 000-0000", phoneHref = "8000000000", serviceAreas = [] }: SurveyCardProps) {
+function CurrentSurveyCard({ onAddressReady, phoneDisplay = "(800) 000-0000", phoneHref = "8000000000", serviceAreas = [], companyName }: SurveyCardProps) {
   const [step, setStep] = useState(1)
   const [surveyData, setSurveyData] = useState<SurveyData>({
     address: "",
@@ -291,6 +295,7 @@ function CurrentSurveyCard({ onAddressReady, phoneDisplay = "(800) 000-0000", ph
           meta_event_name: qualified ? 'Lead' : 'LeadLowIntent',
           meta_value: qualified ? score * 25 : 0,
           ...trackingRef.current,
+          tcpa_consent: true,
         }
         // Fire weighted Meta Pixel event (browser-side; CAPI is a separate later phase)
         if (typeof window !== 'undefined' && (window as { fbq?: (...args: unknown[]) => void }).fbq) {
@@ -643,12 +648,13 @@ function CurrentSurveyCard({ onAddressReady, phoneDisplay = "(800) 000-0000", ph
               </span>
             ) : (
               <>
-                {step === totalSteps ? "Get My Cash Offer" : "Continue"}
+                {step === totalSteps ? SUBMIT_LABEL : "Continue"}
                 {step !== totalSteps && <ArrowRight className="ml-2 h-4 w-4" />}
               </>
             )}
           </Button>
         </div>
+        {step === totalSteps && <AgreementLine companyName={companyName} />}
       </div>
     </div>
   )
